@@ -34,3 +34,5 @@ body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Ro
 .muted{ color: #c7c7c7; }
 
 .foot a{ color:#e6dfff; }
+.foot .attribution{ margin-top: 8px; font-size: 0.85rem; color: #aaa; }
+.foot .attribution a{ color: var(--neon-purple); }

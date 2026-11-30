@@ -22,3 +22,6 @@
 
 .photo-fallback.hidden { display: none; }
 .photo-fallback.show { display: flex; }
+
+.attribution { margin-top: 24px; font-size: 0.9rem; color: #aaa; text-align: center; }
+.attribution a { color: var(--neon-purple); }
