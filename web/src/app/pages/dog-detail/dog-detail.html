@@ -1,0 +1,37 @@
+<p class="back"><a routerLink="/search">&larr; Back to search</a></p>
+
+@if (loading) {
+  <p class="muted">Loading…</p>
+}
+@if (error) {
+  <p class="banner error" role="alert">{{ error }}</p>
+}
+
+@if (dog) {
+  <article class="detail">
+    @if (dog.photos[0]; as src) {
+      <img class="hero" [src]="src" [alt]="dog.name" />
+    }
+    <div class="info">
+      <h2>{{ dog.name }}</h2>
+      <p class="sub">{{ dog.breed || 'Mixed breed' }} · {{ dog.age || 'Age unknown' }} · {{ dog.sex || 'Sex unknown' }} · {{ dog.size || 'Size unknown' }}</p>
+      @if (dog.city || dog.state) {
+        <p class="muted">{{ dog.city }}{{ dog.city && dog.state ? ', ' : '' }}{{ dog.state }} {{ dog.postalCode }}</p>
+      }
+      <p class="org">
+        From
+        @if (dog.organizationUrl) {
+          <a [href]="dog.organizationUrl" target="_blank" rel="noopener noreferrer">{{ dog.organizationName }}</a>
+        } @else {
+          <strong>{{ dog.organizationName }}</strong>
+        }
+      </p>
+      @if (dog.description) {
+        <p class="description">{{ dog.description }}</p>
+      }
+      @if (dog.sourceUrl) {
+        <p><a class="btn primary" [href]="dog.sourceUrl" target="_blank" rel="noopener noreferrer">View original listing</a></p>
+      }
+    </div>
+  </article>
+}

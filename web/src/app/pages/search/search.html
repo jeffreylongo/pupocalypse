@@ -1,0 +1,104 @@
+<section class="search-page">
+  <h2>Find a dog</h2>
+  <p class="lede">Enter a ZIP code to search adoptable dogs near you.</p>
+
+  <form class="card filters" (ngSubmit)="submit()" novalidate>
+    <label class="field required">
+      <span>ZIP code</span>
+      <input
+        name="postalCode"
+        type="text"
+        [(ngModel)]="postalCode"
+        required
+        autocomplete="postal-code"
+        placeholder="33701"
+        aria-required="true"
+      />
+    </label>
+
+    <label class="field">
+      <span>Distance (miles)</span>
+      <input name="distance" type="number" min="1" max="500" [(ngModel)]="distance" />
+    </label>
+
+    <label class="field">
+      <span>Breed</span>
+      <input name="breed" type="text" [(ngModel)]="breed" placeholder="Any" />
+    </label>
+
+    <label class="field">
+      <span>Age</span>
+      <select name="age" [(ngModel)]="age">
+        <option value="">Any</option>
+        <option>Baby</option>
+        <option>Young</option>
+        <option>Adult</option>
+        <option>Senior</option>
+      </select>
+    </label>
+
+    <label class="field">
+      <span>Size</span>
+      <select name="size" [(ngModel)]="size">
+        <option value="">Any</option>
+        <option>Small</option>
+        <option>Medium</option>
+        <option>Large</option>
+        <option>X-Large</option>
+      </select>
+    </label>
+
+    <label class="field">
+      <span>Sex</span>
+      <select name="sex" [(ngModel)]="sex">
+        <option value="">Any</option>
+        <option>Female</option>
+        <option>Male</option>
+      </select>
+    </label>
+
+    <div class="actions">
+      <button class="btn primary" type="submit" [disabled]="loading">
+        {{ loading ? 'Searching…' : 'Search' }}
+      </button>
+    </div>
+  </form>
+
+  @if (submittedWithoutZip) {
+    <p class="banner error" role="alert">Please enter a ZIP code to search.</p>
+  }
+  @if (error) {
+    <p class="banner error" role="alert">{{ error }}</p>
+  }
+  @if (loading) {
+    <p class="muted">Searching…</p>
+  }
+
+  @if (result && !loading) {
+    <p class="count">{{ result.total }} dog{{ result.total === 1 ? '' : 's' }} found.</p>
+    <div class="results">
+      @for (dog of result.items; track dog.id) {
+        <a class="card dog-card" [routerLink]="['/dogs', dog.id]">
+          @if (photo(dog); as src) {
+            <img [src]="src" [alt]="dog.name" (error)="onPhotoError($event)" />
+          }
+          <div class="photo-fallback" [class.hidden]="!!photo(dog)">No photo</div>
+          <div class="meta">
+            <h3>{{ dog.name }}</h3>
+            <p class="details">{{ dog.breed || 'Mixed breed' }} · {{ dog.age || 'Age unknown' }} · {{ dog.sex || 'Sex unknown' }}</p>
+            <p class="org">
+              @if (dog.organizationUrl) {
+                <span>From <span class="org-name">{{ dog.organizationName }}</span></span>
+              } @else {
+                <span>From {{ dog.organizationName }}</span>
+              }
+            </p>
+          </div>
+        </a>
+      }
+    </div>
+    @if (result.total === 0) {
+      <p class="muted">No dogs matched those filters. Try a wider distance or fewer filters.</p>
+    }
+  }
+</section>

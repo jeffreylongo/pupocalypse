@@ -1,0 +1,13 @@
+.back { margin: 0 0 16px; }
+.back a { color: #e6dfff; }
+.banner.error { color: #ffb4b4; font-weight: 700; }
+.detail { display: grid; gap: 24px; grid-template-columns: 1fr; }
+@media (min-width: 800px) {
+  .detail { grid-template-columns: 1fr 1fr; align-items: start; }
+}
+.hero { width: 100%; border-radius: 16px; max-height: 480px; object-fit: cover; background: #1a1a1a; }
+.info h2 { margin: 0 0 8px; color: var(--neon-green); font-size: 36px; }
+.sub { margin: 0 0 8px; color: #e8e8e8; }
+.org { margin: 0 0 16px; color: #d6c8ff; }
+.org a { color: #fff; }
+.description { line-height: 1.65; color: #f2f2f2; }
