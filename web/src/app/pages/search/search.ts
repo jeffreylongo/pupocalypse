@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Dog, DogSearchResult } from '../../core/dog';
@@ -20,23 +20,23 @@ export class SearchComponent {
   size = '';
   sex = '';
 
-  submittedWithoutZip = false;
-  loading = false;
-  error: string | null = null;
-  result: DogSearchResult | null = null;
+  readonly submittedWithoutZip = signal(false);
+  readonly loading = signal(false);
+  readonly error = signal<string | null>(null);
+  readonly result = signal<DogSearchResult | null>(null);
 
   submit(): void {
     const zip = this.postalCode.trim();
     if (!zip) {
-      this.submittedWithoutZip = true;
-      this.result = null;
-      this.error = null;
+      this.submittedWithoutZip.set(true);
+      this.result.set(null);
+      this.error.set(null);
       return;
     }
 
-    this.submittedWithoutZip = false;
-    this.loading = true;
-    this.error = null;
+    this.submittedWithoutZip.set(false);
+    this.loading.set(true);
+    this.error.set(null);
 
     this.dogs
       .search({
@@ -49,15 +49,16 @@ export class SearchComponent {
       })
       .subscribe({
         next: (result) => {
-          this.result = result;
-          this.loading = false;
+          this.result.set(result);
+          this.loading.set(false);
         },
         error: (err) => {
-          this.loading = false;
-          this.result = null;
-          this.error =
+          this.loading.set(false);
+          this.result.set(null);
+          this.error.set(
             err?.error?.error ??
-            'Could not search dogs. Make sure the API is running and the zip is valid.';
+              'Could not search dogs. Make sure the API is running and the zip is valid.',
+          );
         },
       });
   }

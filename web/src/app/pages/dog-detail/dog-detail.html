@@ -1,13 +1,13 @@
 <p class="back"><a routerLink="/search">&larr; Back to search</a></p>
 
-@if (loading) {
+@if (loading()) {
   <p class="muted">Loading…</p>
 }
-@if (error) {
-  <p class="banner error" role="alert">{{ error }}</p>
+@if (error()) {
+  <p class="banner error" role="alert">{{ error() }}</p>
 }
 
-@if (dog) {
+@if (dog(); as dog) {
   <article class="detail">
     @if (dog.photos[0]; as src) {
       <img class="hero" [src]="src" [alt]="dog.name" />

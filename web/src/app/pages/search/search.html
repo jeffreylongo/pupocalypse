@@ -58,26 +58,26 @@
     </label>
 
     <div class="actions">
-      <button class="btn primary" type="submit" [disabled]="loading">
-        {{ loading ? 'Searching…' : 'Search' }}
+      <button class="btn primary" type="submit" [disabled]="loading()">
+        {{ loading() ? 'Searching…' : 'Search' }}
       </button>
     </div>
   </form>
 
-  @if (submittedWithoutZip) {
+  @if (submittedWithoutZip()) {
     <p class="banner error" role="alert">Please enter a ZIP code to search.</p>
   }
-  @if (error) {
-    <p class="banner error" role="alert">{{ error }}</p>
+  @if (error()) {
+    <p class="banner error" role="alert">{{ error() }}</p>
   }
-  @if (loading) {
+  @if (loading()) {
     <p class="muted">Searching…</p>
   }
 
-  @if (result && !loading) {
-    <p class="count">{{ result.total }} dog{{ result.total === 1 ? '' : 's' }} found.</p>
+  @if (result() && !loading()) {
+    <p class="count">{{ result()!.total }} dog{{ result()!.total === 1 ? '' : 's' }} found.</p>
     <div class="results">
-      @for (dog of result.items; track dog.id) {
+      @for (dog of result()!.items; track dog.id) {
         <a class="card dog-card" [routerLink]="['/dogs', dog.id]">
           @if (photo(dog); as src) {
             <img [src]="src" [alt]="dog.name" (error)="onPhotoError($event)" />
@@ -97,7 +97,7 @@
         </a>
       }
     </div>
-    @if (result.total === 0) {
+    @if (result()!.total === 0) {
       <p class="muted">No dogs matched those filters. Try a wider distance or fewer filters.</p>
     }
   }

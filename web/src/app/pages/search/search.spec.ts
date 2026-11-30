@@ -24,7 +24,7 @@ describe('SearchComponent', () => {
     const component = fixture.componentInstance;
     component.postalCode = '   ';
     component.submit();
-    expect(component.submittedWithoutZip).toBe(true);
+    expect(component.submittedWithoutZip()).toBe(true);
     expect(searchSpy).not.toHaveBeenCalled();
   });
 
@@ -35,7 +35,7 @@ describe('SearchComponent', () => {
     const component = fixture.componentInstance;
     component.postalCode = '33701';
     component.submit();
-    expect(component.submittedWithoutZip).toBe(false);
+    expect(component.submittedWithoutZip()).toBe(false);
     expect(searchSpy).toHaveBeenCalled();
     const arg = searchSpy.mock.calls[0][0];
     expect(arg.postalCode).toBe('33701');
