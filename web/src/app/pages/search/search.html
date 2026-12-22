@@ -3,17 +3,29 @@
   <p class="lede">Enter a ZIP code to search adoptable dogs near you.</p>
 
   <form class="card filters" (ngSubmit)="submit()" novalidate>
-    <label class="field required">
+    <label class="field required" [class.invalid]="zipInvalid() || submittedWithoutZip()">
       <span>ZIP code</span>
       <input
         name="postalCode"
         type="text"
+        inputmode="numeric"
+        pattern="[0-9]{5}"
+        maxlength="5"
         [(ngModel)]="postalCode"
+        (input)="onZipInput()"
         required
         autocomplete="postal-code"
         placeholder="33701"
         aria-required="true"
+        [attr.aria-invalid]="zipInvalid() || submittedWithoutZip() ? 'true' : null"
+        [attr.aria-describedby]="zipInvalid() ? 'zip-error' : submittedWithoutZip() ? 'zip-required' : null"
       />
+      @if (zipInvalid()) {
+        <span class="field-error" id="zip-error" role="alert">Please enter a valid 5-digit US ZIP code</span>
+      }
+      @if (submittedWithoutZip()) {
+        <span class="field-error" id="zip-required" role="alert">ZIP code is required</span>
+      }
     </label>
 
     <label class="field">
@@ -64,28 +76,67 @@
     </div>
   </form>
 
-  @if (submittedWithoutZip()) {
-    <p class="banner error" role="alert">Please enter a ZIP code to search.</p>
-  }
-  @if (error()) {
-    <p class="banner error" role="alert">{{ error() }}</p>
-  }
   @if (loading()) {
-    <p class="muted">Searching…</p>
+    <div class="loading-status">
+      <p class="muted">Searching…</p>
+      @if (showWarmingUp()) {
+        <div class="warming-up-banner" role="status" aria-live="polite">
+          <svg class="warming-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" opacity="0.3"/>
+            <path d="M12 2a10 10 0 0 1 10 10" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <animateTransform attributeName="transform" type="rotate" from="0 12 12" to="360 12 12" dur="1s" repeatCount="indefinite"/>
+            </path>
+          </svg>
+          <div class="warming-text">
+            <strong>Waking up the shelter search service…</strong>
+            <span>Our search runs on a free server that sleeps when idle. It usually takes 10–15 seconds to warm up. Thanks for your patience!</span>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  @if (error()) {
+    <div class="error-banner" role="alert">
+      <p class="error-message">{{ error() }}</p>
+      @if (isColdStartError()) {
+        <button class="btn retry-btn" type="button" (click)="retry()">
+          <svg class="retry-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M1 4v6h6M23 20v-6h-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4-4.64 4.36A9 9 0 0 1 3.51 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Try again
+        </button>
+      }
+    </div>
   }
 
   @if (result() && !loading()) {
     @if (isMockData()) {
       <app-mock-data-banner />
     }
-    <p class="count">{{ result()!.total }} dog{{ result()!.total === 1 ? '' : 's' }} found.</p>
+    <p class="count">
+      {{ result()!.total }} dog{{ result()!.total === 1 ? '' : 's' }} found
+      @if (totalPages() > 1) {
+        <span class="page-indicator">(page {{ page }} of {{ totalPages() }})</span>
+      }
+    </p>
     <div class="results">
       @for (dog of result()!.items; track dog.id) {
         <a class="card dog-card" [routerLink]="['/dogs', dog.id]">
           @if (photo(dog); as src) {
-            <img [src]="src" [alt]="dog.name" (error)="onPhotoError($event)" />
+            <img [src]="src" [alt]="dog.name" (error)="onPhotoError($event)" loading="lazy" />
           }
-          <div class="photo-fallback" [class.hidden]="!!photo(dog)">No photo</div>
+          <div class="photo-fallback" [class.hidden]="!!photo(dog)">
+            <svg class="paw-icon" viewBox="0 0 48 48" fill="currentColor" aria-hidden="true">
+              <ellipse cx="24" cy="30" rx="10" ry="8"/>
+              <circle cx="14" cy="18" r="5"/>
+              <circle cx="34" cy="18" r="5"/>
+              <circle cx="8" cy="26" r="4"/>
+              <circle cx="40" cy="26" r="4"/>
+            </svg>
+            <span>No photo</span>
+          </div>
           <div class="meta">
             <h3>{{ dog.name }}</h3>
             <p class="details">{{ dog.breed || 'Mixed breed' }} · {{ dog.age || 'Age unknown' }} · {{ dog.sex || 'Sex unknown' }}</p>
@@ -100,6 +151,49 @@
         </a>
       }
     </div>
+
+    @if (totalPages() > 1) {
+      <nav class="pagination" aria-label="Search results pages">
+        <button
+          class="page-btn"
+          [disabled]="page === 1"
+          (click)="goToPage(page - 1)"
+          aria-label="Previous page"
+        >
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+
+        @for (p of pageNumbers(); track $index) {
+          @if (p === 'ellipsis') {
+            <span class="page-ellipsis">…</span>
+          } @else {
+            <button
+              class="page-btn"
+              [class.active]="p === page"
+              (click)="goToPage(p)"
+              [attr.aria-current]="p === page ? 'page' : null"
+              [attr.aria-label]="'Page ' + p"
+            >
+              {{ p }}
+            </button>
+          }
+        }
+
+        <button
+          class="page-btn"
+          [disabled]="page === totalPages()"
+          (click)="goToPage(page + 1)"
+          aria-label="Next page"
+        >
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M9 18l6-6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </nav>
+    }
+
     @if (result()!.total === 0) {
       <p class="muted">No dogs matched those filters. Try a wider distance or fewer filters.</p>
     }
