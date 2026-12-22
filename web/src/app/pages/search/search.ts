@@ -13,6 +13,7 @@ import {
 } from 'rxjs';
 import { Dog, DogSearchResult } from '../../core/dog';
 import { DogService } from '../../core/dog.service';
+import { MockDataBannerComponent } from '../../shared/mock-data-banner';
 
 const ZIP_REGEX = /^\d{5}$/;
 const COLD_START_THRESHOLD_MS = 3000;
@@ -20,7 +21,7 @@ const PAGE_SIZE = 20;
 
 @Component({
   selector: 'app-search',
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, MockDataBannerComponent],
   templateUrl: './search.html',
   styleUrl: './search.css',
 })
@@ -104,6 +105,11 @@ export class SearchComponent implements OnInit {
       this.zipInvalid.set(false);
     }
   }
+
+  readonly isMockData = computed(() => {
+    const r = this.result();
+    return r?.items?.some((dog) => dog.provider === 'Mock') ?? false;
+  });
 
   submit(): void {
     const zip = this.postalCode.trim();

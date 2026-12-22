@@ -9,13 +9,18 @@ import { PrivacyComponent } from './pages/privacy/privacy';
 import { TermsComponent } from './pages/terms/terms';
 
 export const routes: Routes = [
-  { path: '', component: HomeComponent, pathMatch: 'full' },
-  { path: 'about', component: AboutComponent },
-  { path: 'store', component: StoreComponent },
-  { path: 'contact', component: ContactComponent },
-  { path: 'search', component: SearchComponent },
-  { path: 'dogs/:id', component: DogDetailComponent },
-  { path: 'privacy', component: PrivacyComponent },
-  { path: 'terms', component: TermsComponent },
+  {
+    path: '',
+    component: HomeComponent,
+    pathMatch: 'full',
+    title: 'Pupocalypse — Florida Dog Rescue & Adoption',
+  },
+  { path: 'about', component: AboutComponent, title: 'About — Pupocalypse' },
+  { path: 'store', component: StoreComponent, title: 'Store — Pupocalypse' },
+  { path: 'contact', component: ContactComponent, title: 'Contact — Pupocalypse' },
+  { path: 'search', component: SearchComponent, title: 'Find a Dog — Pupocalypse' },
+  { path: 'dogs/:id', component: DogDetailComponent, title: 'Dog Details — Pupocalypse' },
+  { path: 'privacy', component: PrivacyComponent, title: 'Privacy Policy — Pupocalypse' },
+  { path: 'terms', component: TermsComponent, title: 'Terms of Service — Pupocalypse' },
   { path: '**', redirectTo: '' },
 ];
