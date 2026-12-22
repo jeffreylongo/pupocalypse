@@ -8,6 +8,9 @@
 }
 
 @if (dog(); as dog) {
+  @if (isMockData()) {
+    <app-mock-data-banner />
+  }
   <article class="detail">
     @if (dog.photos[0]; as src) {
       <img class="hero" [src]="src" [alt]="dog.name" />

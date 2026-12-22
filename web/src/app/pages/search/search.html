@@ -75,6 +75,9 @@
   }
 
   @if (result() && !loading()) {
+    @if (isMockData()) {
+      <app-mock-data-banner />
+    }
     <p class="count">{{ result()!.total }} dog{{ result()!.total === 1 ? '' : 's' }} found.</p>
     <div class="results">
       @for (dog of result()!.items; track dog.id) {
