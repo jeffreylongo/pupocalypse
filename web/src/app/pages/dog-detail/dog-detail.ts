@@ -1,11 +1,12 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Dog } from '../../core/dog';
 import { DogService } from '../../core/dog.service';
+import { MockDataBannerComponent } from '../../shared/mock-data-banner';
 
 @Component({
   selector: 'app-dog-detail',
-  imports: [RouterLink],
+  imports: [RouterLink, MockDataBannerComponent],
   templateUrl: './dog-detail.html',
   styleUrl: './dog-detail.css',
 })
@@ -16,6 +17,8 @@ export class DogDetailComponent {
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
   readonly dog = signal<Dog | null>(null);
+
+  readonly isMockData = computed(() => this.dog()?.provider === 'Mock');
 
   constructor() {
     const id = this.route.snapshot.paramMap.get('id') ?? '';

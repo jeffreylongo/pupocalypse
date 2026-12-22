@@ -1,12 +1,13 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Dog, DogSearchResult } from '../../core/dog';
 import { DogService } from '../../core/dog.service';
+import { MockDataBannerComponent } from '../../shared/mock-data-banner';
 
 @Component({
   selector: 'app-search',
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, MockDataBannerComponent],
   templateUrl: './search.html',
   styleUrl: './search.css',
 })
@@ -24,6 +25,11 @@ export class SearchComponent {
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
   readonly result = signal<DogSearchResult | null>(null);
+
+  readonly isMockData = computed(() => {
+    const r = this.result();
+    return r?.items?.some((dog) => dog.provider === 'Mock') ?? false;
+  });
 
   submit(): void {
     const zip = this.postalCode.trim();
