@@ -64,31 +64,27 @@ import { HeartToggleComponent } from './heart-toggle';
       display: block;
       text-decoration: none;
       color: inherit;
-      background: #121212;
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: var(--surface-1, #15181e);
+      border: 1px solid var(--hairline, rgba(255, 255, 255, 0.08));
       border-radius: 16px;
       overflow: hidden;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+      box-shadow: var(--shadow, 0 18px 40px rgba(0, 0, 0, 0.35));
       transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
       height: 100%;
     }
     .dog-card:hover {
-      transform: translateY(-4px);
-      border-color: rgba(176, 38, 255, 0.35);
-      box-shadow:
-        0 16px 36px rgba(0, 0, 0, 0.55),
-        0 0 0 1px rgba(57, 255, 20, 0.12),
-        0 0 28px rgba(176, 38, 255, 0.18);
+      transform: translateY(-3px);
+      border-color: var(--hairline-strong, rgba(255, 255, 255, 0.14));
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
     }
     .dog-card:focus-visible {
-      outline: 3px solid rgba(57, 255, 20, 0.55);
+      outline: 2px solid var(--lime, #b8ff3b);
       outline-offset: 3px;
-      border-color: rgba(57, 255, 20, 0.45);
     }
     .media {
       position: relative;
       aspect-ratio: 4 / 3;
-      background: #1a1a1a;
+      background: var(--surface-2, #1c2028);
       overflow: hidden;
     }
     .media img,
@@ -116,7 +112,7 @@ import { HeartToggleComponent } from './heart-toggle';
       width: 48px;
       height: 48px;
       opacity: 0.4;
-      color: var(--neon-purple);
+      color: var(--violet, var(--neon-purple));
     }
     .card-heart {
       position: absolute;
@@ -138,23 +134,25 @@ import { HeartToggleComponent } from './heart-toggle';
     }
     .title-row h3 {
       margin: 0;
-      color: var(--neon-green);
-      font-size: 1.25rem;
+      color: var(--text, #f4f4f0);
+      font-family: var(--font-display, inherit);
+      font-size: 1.2rem;
+      letter-spacing: -0.02em;
       line-height: 1.2;
     }
     .distance {
       flex-shrink: 0;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 700;
-      color: #d6c8ff;
-      background: rgba(176, 38, 255, 0.12);
-      border: 1px solid rgba(176, 38, 255, 0.28);
+      color: var(--text-soft, #c8cad0);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--hairline, rgba(255, 255, 255, 0.08));
       border-radius: 999px;
       padding: 4px 10px;
     }
     .breed {
       margin: 0;
-      color: #e8e8e8;
+      color: var(--text-soft, #c8cad0);
       font-size: 0.95rem;
     }
     .pills {
@@ -163,26 +161,26 @@ import { HeartToggleComponent } from './heart-toggle';
       gap: 6px;
     }
     .pill {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 700;
-      color: #e6dfff;
-      background: rgba(176, 38, 255, 0.1);
-      border: 1px solid rgba(176, 38, 255, 0.28);
+      color: var(--text-soft, #c8cad0);
+      background: rgba(155, 92, 255, 0.1);
+      border: 1px solid rgba(155, 92, 255, 0.22);
       border-radius: 999px;
       padding: 4px 10px;
     }
     .location {
       margin: 0;
-      color: #aaa;
+      color: var(--text-muted, #a8abb4);
       font-size: 0.88rem;
     }
     .view-cue {
       margin-top: 4px;
-      color: var(--neon-green);
+      color: var(--lime, var(--neon-green));
       font-size: 0.88rem;
       font-weight: 700;
       letter-spacing: 0.02em;
-      opacity: 0.85;
+      opacity: 0.9;
       transition: opacity 0.2s ease, transform 0.2s ease;
     }
     .dog-card:hover .view-cue,

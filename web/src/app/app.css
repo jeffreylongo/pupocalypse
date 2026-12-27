@@ -1,18 +1,18 @@
 .saved-link {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 6px;
   position: relative;
 }
 
 .heart-icon {
-  width: 16px;
-  height: 16px;
-  color: var(--neon-purple);
+  width: 14px;
+  height: 14px;
+  color: var(--violet);
 }
 
 .saved-link.active .heart-icon {
-  color: var(--black-900);
+  color: var(--bg);
 }
 
 .badge {
@@ -25,12 +25,12 @@
   font-size: 11px;
   font-weight: 700;
   color: #fff;
-  background: var(--neon-purple);
+  background: var(--violet);
   border-radius: 10px;
   margin-left: 2px;
 }
 
 .saved-link.active .badge {
-  background: var(--black-900);
-  color: var(--neon-green);
+  background: var(--bg);
+  color: var(--lime);
 }
