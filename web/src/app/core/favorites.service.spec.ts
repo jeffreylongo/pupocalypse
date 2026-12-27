@@ -105,6 +105,8 @@ describe('FavoritesService', () => {
       expect(favorite.breed).toBe(mockDog.breed);
       expect(favorite.photo).toBe(mockDog.photos[0]);
       expect(favorite.savedAt).toBeGreaterThan(0);
+      expect(favorite.snapshot).toEqual(mockDog);
+      expect(service.getSnapshot(mockDog.id)?.name).toBe('Luna');
     });
 
     it('handles dogs without photos', () => {

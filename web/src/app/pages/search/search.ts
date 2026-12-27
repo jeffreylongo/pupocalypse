@@ -1,6 +1,6 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import {
   catchError,
   finalize,
@@ -9,8 +9,9 @@ import {
   tap,
   timer,
 } from 'rxjs';
-import { Dog, DogSearchResult } from '../../core/dog';
+import { DogSearchResult } from '../../core/dog';
 import { DogService } from '../../core/dog.service';
+import { DogCardComponent } from '../../shared/dog-card';
 import { MockDataBannerComponent } from '../../shared/mock-data-banner';
 
 const ZIP_REGEX = /^\d{5}$/;
@@ -19,7 +20,7 @@ const PAGE_SIZE = 20;
 
 @Component({
   selector: 'app-search',
-  imports: [FormsModule, RouterLink, MockDataBannerComponent],
+  imports: [FormsModule, MockDataBannerComponent, DogCardComponent],
   templateUrl: './search.html',
   styleUrl: './search.css',
 })
@@ -235,15 +236,5 @@ export class SearchComponent implements OnInit {
       queryParams,
       replaceUrl: true,
     });
-  }
-
-  photo(dog: Dog): string | null {
-    return dog.photos?.[0] ?? null;
-  }
-
-  onPhotoError(event: Event): void {
-    const img = event.target as HTMLImageElement;
-    img.style.display = 'none';
-    img.parentElement?.querySelector('.photo-fallback')?.classList.add('show');
   }
 }

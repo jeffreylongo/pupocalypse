@@ -420,44 +420,6 @@ describe('SearchComponent', () => {
     });
   });
 
-  describe('photo handling', () => {
-    it('returns first photo from dog.photos', () => {
-      const component = createComponent();
-      const dog = {
-        id: '1',
-        provider: 'rg',
-        name: 'Buddy',
-        photos: ['photo1.jpg', 'photo2.jpg'],
-        organizationName: 'Test Shelter',
-      };
-      expect(component.photo(dog)).toBe('photo1.jpg');
-    });
-
-    it('returns null when no photos', () => {
-      const component = createComponent();
-      const dog = {
-        id: '1',
-        provider: 'rg',
-        name: 'Buddy',
-        photos: [],
-        organizationName: 'Test Shelter',
-      };
-      expect(component.photo(dog)).toBeNull();
-    });
-
-    it('returns null when photos undefined', () => {
-      const component = createComponent();
-      const dog = {
-        id: '1',
-        provider: 'rg',
-        name: 'Buddy',
-        photos: undefined as unknown as string[],
-        organizationName: 'Test Shelter',
-      };
-      expect(component.photo(dog)).toBeNull();
-    });
-  });
-
   describe('mock data detection', () => {
     it('detects mock data when provider is Mock', () => {
       const mockResult: DogSearchResult = {

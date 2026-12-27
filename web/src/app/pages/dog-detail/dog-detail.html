@@ -4,7 +4,10 @@
   <p class="muted">Loading…</p>
 }
 @if (error()) {
-  <p class="banner error" role="alert">{{ error() }}</p>
+  <div class="banner error" role="alert">
+    <p>{{ error() }}</p>
+    <a class="btn" routerLink="/search">Back to search</a>
+  </div>
 }
 
 @if (dog(); as dog) {
@@ -17,50 +20,78 @@
     </div>
     <div class="info">
       <div class="header-row">
-        <h2>{{ dog.name }}</h2>
+        <div class="title-block">
+          <h2>{{ dog.name }}</h2>
+          <p class="sub">{{ breedLabel() }}</p>
+        </div>
         <div class="actions">
           <app-heart-toggle [dog]="dog" />
           <app-share-button [title]="dog.name" />
         </div>
       </div>
-      
-      <p class="sub">{{ dog.breed || 'Mixed breed' }} · {{ dog.age || 'Age unknown' }} · {{ dog.sex || 'Sex unknown' }} · {{ dog.size || 'Size unknown' }}</p>
-      
-      @if (dog.city || dog.state) {
-        <p class="location">
-          <svg class="location-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/>
-            <circle cx="12" cy="10" r="3"/>
-          </svg>
-          {{ dog.city }}{{ dog.city && dog.state ? ', ' : '' }}{{ dog.state }} {{ dog.postalCode }}
-        </p>
-      }
-      
-      <p class="org">
-        From
-        @if (dog.organizationUrl) {
-          <a [href]="dog.organizationUrl" target="_blank" rel="noopener noreferrer">{{ dog.organizationName }}</a>
-        } @else {
-          <strong>{{ dog.organizationName }}</strong>
+
+      <div class="facts" aria-label="Dog summary facts">
+        @for (fact of facts(); track fact.label) {
+          <div class="fact">
+            <span class="fact-label">{{ fact.label }}</span>
+            <span class="fact-value">{{ fact.value }}</span>
+          </div>
         }
-      </p>
-      
-      @if (dog.description) {
+      </div>
+
+      <section class="org-card" aria-label="Rescue organization">
+        <h3>Rescue / Shelter</h3>
+        <p class="org-name">
+          @if (dog.organizationUrl) {
+            <a [href]="dog.organizationUrl" target="_blank" rel="noopener noreferrer">
+              {{ dog.organizationName }}
+            </a>
+          } @else {
+            <strong>{{ dog.organizationName }}</strong>
+          }
+        </p>
+
+        @if (dog.city || dog.state || dog.postalCode) {
+          <p class="org-meta">
+            <svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/>
+              <circle cx="12" cy="10" r="3"/>
+            </svg>
+            {{ dog.city }}{{ dog.city && dog.state ? ', ' : '' }}{{ dog.state }} {{ dog.postalCode }}
+          </p>
+        }
+
+        @if (dog.organizationEmail) {
+          <p class="org-meta">
+            <a [href]="'mailto:' + dog.organizationEmail">{{ dog.organizationEmail }}</a>
+          </p>
+        }
+
+        @if (dog.organizationPhone) {
+          <p class="org-meta">
+            <a [href]="'tel:' + dog.organizationPhone">{{ dog.organizationPhone }}</a>
+          </p>
+        }
+      </section>
+
+      @if (bioParagraphs().length) {
         <div class="description-section">
           <h3>About {{ dog.name }}</h3>
-          <p class="description">{{ dog.description }}</p>
+          @for (paragraph of bioParagraphs(); track $index) {
+            <p class="description">{{ paragraph }}</p>
+          }
         </div>
       }
-      
-      @if (dog.sourceUrl || dog.organizationUrl) {
+
+      @if (adoptUrl() || dog.organizationUrl) {
         <div class="cta-section">
           <div class="cta-buttons">
-            @if (dog.sourceUrl) {
-              <a class="btn primary" [href]="dog.sourceUrl" target="_blank" rel="noopener noreferrer">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            @if (adoptUrl(); as url) {
+              <a class="btn primary" [href]="url" target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                   <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3"/>
                 </svg>
-                Adopt {{ dog.name }}
+                Adopt / View on Rescue
               </a>
             }
             @if (dog.organizationUrl) {
@@ -69,10 +100,10 @@
               </a>
             }
           </div>
-          <p class="cta-hint">Opens the rescue’s site so you can apply or ask about {{ dog.name }}.</p>
+          <p class="cta-hint">Opens the rescue’s site in a new tab so you can apply or ask about {{ dog.name }}.</p>
         </div>
       }
-      
+
       <app-adoption-info [dogName]="dog.name" />
     </div>
   </article>

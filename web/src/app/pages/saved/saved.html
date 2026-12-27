@@ -2,7 +2,7 @@
 
 @if (favorites.count() === 0) {
   <div class="empty-state">
-    <span class="empty-icon">💜</span>
+    <span class="empty-icon" aria-hidden="true">💜</span>
     <h3>No saved dogs yet</h3>
     <p>When you find dogs you love, tap the heart to save them here.</p>
     <a routerLink="/search" class="btn">Find Dogs</a>
@@ -10,32 +10,12 @@
 } @else {
   <div class="actions-bar">
     <p class="count">{{ favorites.count() }} saved dog{{ favorites.count() !== 1 ? 's' : '' }}</p>
-    <button class="btn-clear" (click)="clearAll()">Clear All</button>
+    <button class="btn-clear" type="button" (click)="clearAll()">Clear All</button>
   </div>
 
-  <ul class="dogs-grid">
+  <div class="dogs-grid">
     @for (fav of favorites.favorites(); track fav.id) {
-      <li class="dog-card">
-        <a [routerLink]="['/dogs', fav.id]" class="card-link">
-          <div class="card-image">
-            <img [src]="getPhotoUrl(fav)" [alt]="fav.name" loading="lazy" />
-          </div>
-          <div class="card-info">
-            <h3>{{ fav.name }}</h3>
-            <p class="breed">{{ fav.breed || 'Mixed breed' }}</p>
-          </div>
-        </a>
-        <button 
-          class="remove-btn" 
-          (click)="removeFavorite(fav.id)"
-          aria-label="Remove {{ fav.name }} from saved"
-          title="Remove from saved"
-        >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M18 6L6 18M6 6l12 12"/>
-          </svg>
-        </button>
-      </li>
+      <app-dog-card [dog]="favorites.asDog(fav)" />
     }
-  </ul>
+  </div>
 }

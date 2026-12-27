@@ -1,31 +1,67 @@
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { signal, computed, WritableSignal } from '@angular/core';
+import { signal, computed, WritableSignal, PLATFORM_ID } from '@angular/core';
 import { SavedComponent } from './saved';
 import { FavoritesService, FavoriteDog } from '../../core/favorites.service';
+import { Dog } from '../../core/dog';
 
 const mockFavorites: FavoriteDog[] = [
-  { id: 'rg:1001', name: 'Luna', breed: 'Labrador', photo: '/assets/luna.jpg', savedAt: 2000 },
-  { id: 'rg:2002', name: 'Max', breed: 'Beagle', photo: null, savedAt: 1000 },
+  {
+    id: 'rg:1001',
+    name: 'Luna',
+    breed: 'Labrador',
+    photo: '/assets/luna.jpg',
+    savedAt: 2000,
+    snapshot: {
+      id: 'rg:1001',
+      provider: 'Mock',
+      name: 'Luna',
+      breed: 'Labrador',
+      age: 'Young',
+      sex: 'Female',
+      size: 'Large',
+      photos: ['/assets/luna.jpg'],
+      organizationName: 'Test Rescue',
+    },
+  },
+  {
+    id: 'rg:2002',
+    name: 'Max',
+    breed: 'Beagle',
+    photo: null,
+    savedAt: 1000,
+  },
 ];
 
 describe('SavedComponent', () => {
   let fixture: ComponentFixture<SavedComponent>;
   let component: SavedComponent;
   let favoritesSignal: WritableSignal<FavoriteDog[]>;
-  let removeSpy: ReturnType<typeof vi.fn>;
   let clearSpy: ReturnType<typeof vi.fn>;
+  let asDogSpy: ReturnType<typeof vi.fn>;
 
   beforeEach(async () => {
     favoritesSignal = signal<FavoriteDog[]>([]);
-    removeSpy = vi.fn();
     clearSpy = vi.fn();
+    asDogSpy = vi.fn((fav: FavoriteDog): Dog => {
+      if (fav.snapshot) return fav.snapshot;
+      return {
+        id: fav.id,
+        provider: 'Favorite',
+        name: fav.name,
+        breed: fav.breed,
+        photos: fav.photo ? [fav.photo] : [],
+        organizationName: 'Saved dog',
+      };
+    });
 
     const mockFavoritesService = {
       favorites: computed(() => favoritesSignal()),
       count: computed(() => favoritesSignal().length),
-      remove: removeSpy,
       clear: clearSpy,
+      asDog: asDogSpy,
+      isFavorite: () => true,
+      toggle: vi.fn(),
     };
 
     await TestBed.configureTestingModule({
@@ -33,6 +69,7 @@ describe('SavedComponent', () => {
       providers: [
         provideRouter([]),
         { provide: FavoritesService, useValue: mockFavoritesService },
+        { provide: PLATFORM_ID, useValue: 'browser' },
       ],
     }).compileComponents();
 
@@ -47,7 +84,7 @@ describe('SavedComponent', () => {
 
       expect(el.querySelector('.empty-state')).toBeTruthy();
       expect(el.textContent).toContain('No saved dogs yet');
-      expect(el.querySelector('a[routerLink="/search"]')).toBeTruthy();
+      expect(el.querySelector('a[href="/search"]')).toBeTruthy();
     });
 
     it('does not show dogs grid when empty', () => {
@@ -71,8 +108,9 @@ describe('SavedComponent', () => {
 
     it('renders a card for each favorite', () => {
       const el: HTMLElement = fixture.nativeElement;
-      const cards = el.querySelectorAll('.dog-card');
+      const cards = el.querySelectorAll('app-dog-card');
       expect(cards.length).toBe(2);
+      expect(asDogSpy).toHaveBeenCalled();
     });
 
     it('displays dog name and breed', () => {
@@ -95,13 +133,6 @@ describe('SavedComponent', () => {
     });
   });
 
-  describe('removeFavorite()', () => {
-    it('calls favorites service remove method', () => {
-      component.removeFavorite('rg:1001');
-      expect(removeSpy).toHaveBeenCalledWith('rg:1001');
-    });
-  });
-
   describe('clearAll()', () => {
     it('calls favorites service clear method on confirmation', () => {
       vi.spyOn(window, 'confirm').mockReturnValue(true);
@@ -113,18 +144,6 @@ describe('SavedComponent', () => {
       vi.spyOn(window, 'confirm').mockReturnValue(false);
       component.clearAll();
       expect(clearSpy).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('getPhotoUrl()', () => {
-    it('returns the photo URL when available', () => {
-      const url = component.getPhotoUrl(mockFavorites[0]);
-      expect(url).toBe('/assets/luna.jpg');
-    });
-
-    it('returns fallback image when photo is null', () => {
-      const url = component.getPhotoUrl(mockFavorites[1]);
-      expect(url).toBe('assets/PupLogoDraft.png');
     });
   });
 
