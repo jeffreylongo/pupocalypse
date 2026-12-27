@@ -1,32 +1,175 @@
-<section class="hero-banner">
-  <div class="wrap">
-    <img class="logo" src="assets/PupLogoDraft.png" alt="Pupocalypse"/>
-    <h1 class="title">Pupocalypse</h1>
-    <p class="tag">Premier worldwide dog rescue — powered by community & art.</p>
-    <p class="mission">
-      Pupocalypse is aiming to be the premier worldwide dog rescue empire, selling art donated by
-      artists to help facilitate dog care and rescue worldwide.
-    </p>
-    <div class="cta">
-      <a routerLink="/search" class="btn primary">Find a dog</a>
-      <a routerLink="/about" class="btn primary">About</a>
-      <a routerLink="/store" class="btn">Store</a>
-      <a routerLink="/contact" class="btn">Contact</a>
-    </div>
-  </div>
-</section>
+<div class="home">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <p class="eyebrow">Florida dog rescue · St. Pete rooted</p>
+        <div class="brand-lockup">
+          <img class="hero-logo" src="assets/PupLogoDraft.png" alt="Pupocalypse mascot logo" />
+          <div>
+            <p class="brand-word">Pupocalypse</p>
+            <h1 id="hero-title">Find your next best friend near the Gulf.</h1>
+          </div>
+        </div>
+        <p class="lede">
+          A punk-hearted Florida nonprofit connecting adoptable dogs with real homes —
+          funded by artist-donated merch and community care.
+        </p>
 
-<section class="sections wrap">
-  <div class="card">
-    <h3>Rescue First</h3>
-    <p>Every purchase supports vet care, transport, and shelter partners around the globe.</p>
-  </div>
-  <div class="card">
-    <h3>Artist-Backed</h3>
-    <p>Limited-run artwork donated by artists who care about dogs as much as we do.</p>
-  </div>
-  <div class="card">
-    <h3>Built To Grow</h3>
-    <p>A simple start with room to expand into adoptions, fosters, events, and more.</p>
-  </div>
-</section>
+        <form class="hero-search" (ngSubmit)="submitHeroSearch()" novalidate>
+          <label class="zip-field" [class.invalid]="zipInvalid()">
+            <span class="sr-only">ZIP code</span>
+            <input
+              name="postalCode"
+              type="text"
+              inputmode="numeric"
+              pattern="[0-9]{5}"
+              maxlength="5"
+              [(ngModel)]="postalCode"
+              (input)="onZipInput()"
+              autocomplete="postal-code"
+              placeholder="33701"
+              aria-label="ZIP code"
+              [attr.aria-invalid]="zipInvalid() ? 'true' : null"
+            />
+          </label>
+          <button class="btn search-btn" type="submit">Find dogs</button>
+
+          <div class="quick-filters" role="group" aria-label="Quick filters">
+            <div class="pill-row">
+              <span class="pill-label">Distance</span>
+              @for (miles of distances; track miles) {
+                <button
+                  type="button"
+                  class="filter-pill"
+                  [class.active]="distance === miles"
+                  (click)="setDistance(miles)"
+                >
+                  {{ miles }} mi
+                </button>
+              }
+            </div>
+            <div class="pill-row">
+              <span class="pill-label">Size</span>
+              @for (option of sizes; track option) {
+                <button
+                  type="button"
+                  class="filter-pill"
+                  [class.active]="size === option"
+                  (click)="setSize(option)"
+                >
+                  {{ option }}
+                </button>
+              }
+            </div>
+          </div>
+
+          @if (zipInvalid()) {
+            <p class="zip-error" role="alert">Enter a valid 5-digit US ZIP code.</p>
+          }
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="featured" aria-labelledby="featured-title">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Live near 33701</p>
+        <h2 id="featured-title">Adoptable dogs near St. Pete</h2>
+        <p class="section-copy">A quick look at dogs waiting close by — tap any card for the full story.</p>
+      </div>
+      <a class="btn ghost" routerLink="/search" [queryParams]="{ zip: '33701', distance: 25 }">
+        Search all dogs
+      </a>
+    </div>
+
+    @if (featuredLoading()) {
+      <div class="featured-grid" aria-hidden="true">
+        @for (_ of [1, 2, 3, 4]; track _) {
+          <div class="skeleton-card">
+            <div class="skeleton-media shimmer"></div>
+            <div class="skeleton-lines">
+              <div class="skeleton-line shimmer"></div>
+              <div class="skeleton-line short shimmer"></div>
+            </div>
+          </div>
+        }
+      </div>
+      @if (featuredWarming()) {
+        <p class="warming" role="status">Waking up the shelter search service… hang tight.</p>
+      }
+    } @else if (featuredError()) {
+      <div class="featured-fallback" role="status">
+        <p>{{ featuredError() }}</p>
+        <button class="btn ghost" type="button" (click)="retryFeatured()">Try again</button>
+      </div>
+    } @else if (featuredDogs().length === 0) {
+      <div class="featured-fallback">
+        <p>No featured dogs right now. Search with your ZIP to see who’s available nearby.</p>
+        <a class="btn" routerLink="/search">Open search</a>
+      </div>
+    } @else {
+      <div class="featured-grid">
+        @for (dog of featuredDogs(); track dog.id) {
+          <app-dog-card [dog]="dog" />
+        }
+      </div>
+      <p class="featured-meta muted">
+        Showing {{ featuredDogs().length }} of {{ featuredTotal() }} near St. Pete
+      </p>
+    }
+  </section>
+
+  <section class="bento" aria-labelledby="bento-title">
+    <div class="section-head compact">
+      <div>
+        <p class="eyebrow">Why Pupocalypse</p>
+        <h2 id="bento-title">Mission, merch, and ways to help</h2>
+      </div>
+    </div>
+
+    <div class="bento-grid">
+      <article class="tile mission">
+        <p class="tile-kicker">Mission</p>
+        <h3>100% heart. Local Florida impact.</h3>
+        <p>
+          We exist to get dogs out of overcrowded shelters and into safe homes —
+          starting in Tampa Bay and growing with every foster, donor, and adopter.
+        </p>
+        <a routerLink="/about" class="text-link">Our story</a>
+      </article>
+
+      <article class="tile merch">
+        <p class="tile-kicker">Artist merch</p>
+        <h3>Wear the rescue. Fund the care.</h3>
+        <p>
+          Limited designs donated by artists. Every shirt and print helps cover vet bills,
+          transport, and the day-to-day cost of saving lives.
+        </p>
+        <a routerLink="/store" class="text-link">Shop the store</a>
+      </article>
+
+      <article class="tile help adopt">
+        <p class="tile-kicker">Adopt</p>
+        <h3>Meet your match</h3>
+        <p>Search live listings and open a dog’s full profile in one tap.</p>
+        <a routerLink="/search" class="text-link">Start searching</a>
+      </article>
+
+      <article class="tile help foster">
+        <p class="tile-kicker">Foster &amp; support</p>
+        <h3>Open a spare couch</h3>
+        <p>Short-term fosters and hands-on help keep the pipeline moving.</p>
+        <a routerLink="/contact" class="text-link">Get involved</a>
+      </article>
+
+      <article class="tile help donate">
+        <p class="tile-kicker">Donate</p>
+        <h3>Fuel the work</h3>
+        <p>Direct support and merch dollars both go straight into rescue care.</p>
+        <a routerLink="/contact" class="text-link">Reach out</a>
+      </article>
+    </div>
+  </section>
+</div>
