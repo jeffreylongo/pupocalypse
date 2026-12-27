@@ -16,8 +16,19 @@
 }
 
 .banner.error {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: rgba(255, 75, 75, 0.08);
+  border: 1px solid rgba(255, 75, 75, 0.35);
   color: #ffb4b4;
   font-weight: 700;
+}
+
+.banner.error p {
+  margin: 0;
 }
 
 .detail {
@@ -47,7 +58,7 @@
 .info {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 18px;
 }
 
 .header-row {
@@ -58,11 +69,11 @@
   justify-content: space-between;
 }
 
-.header-row h2 {
-  margin: 0;
+.title-block h2 {
+  margin: 0 0 6px;
   color: var(--neon-green);
   font-size: 36px;
-  line-height: 1.2;
+  line-height: 1.15;
 }
 
 .actions {
@@ -77,38 +88,92 @@
   font-size: 16px;
 }
 
-.location {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  color: #aaa;
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
 }
 
-.location-icon {
-  width: 18px;
-  height: 18px;
-  flex-shrink: 0;
-  color: var(--neon-purple);
+.fact {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(176, 38, 255, 0.08);
+  border: 1px solid rgba(176, 38, 255, 0.22);
 }
 
-.org {
-  margin: 0;
+.fact-label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #b9a8e8;
+}
+
+.fact-value {
+  color: #f2f2f2;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.org-card {
+  padding: 18px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.org-card h3 {
+  margin: 0 0 10px;
   color: #d6c8ff;
+  font-size: 1rem;
 }
 
-.org a {
+.org-name {
+  margin: 0 0 8px;
+  font-size: 1.1rem;
+}
+
+.org-name a,
+.org-name strong {
   color: #fff;
+}
+
+.org-name a {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
-.org a:hover {
+.org-name a:hover {
   color: var(--neon-green);
 }
 
+.org-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+  color: #bbb;
+}
+
+.org-meta:last-child {
+  margin-bottom: 0;
+}
+
+.org-meta a {
+  color: #e6dfff;
+}
+
+.meta-icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  color: var(--neon-purple);
+}
+
 .description-section {
-  margin-top: 8px;
+  margin-top: 4px;
 }
 
 .description-section h3 {
@@ -118,14 +183,17 @@
 }
 
 .description {
-  margin: 0;
+  margin: 0 0 12px;
   line-height: 1.65;
   color: #d8d8d8;
-  white-space: pre-wrap;
+}
+
+.description:last-child {
+  margin-bottom: 0;
 }
 
 .cta-section {
-  margin-top: 8px;
+  margin-top: 4px;
   padding: 20px;
   background: rgba(176, 38, 255, 0.08);
   border: 1px solid rgba(176, 38, 255, 0.2);

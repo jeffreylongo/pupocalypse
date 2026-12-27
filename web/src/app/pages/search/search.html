@@ -123,32 +123,7 @@
     </p>
     <div class="results">
       @for (dog of result()!.items; track dog.id) {
-        <a class="card dog-card" [routerLink]="['/dogs', dog.id]">
-          @if (photo(dog); as src) {
-            <img [src]="src" [alt]="dog.name" (error)="onPhotoError($event)" loading="lazy" />
-          }
-          <div class="photo-fallback" [class.hidden]="!!photo(dog)">
-            <svg class="paw-icon" viewBox="0 0 48 48" fill="currentColor" aria-hidden="true">
-              <ellipse cx="24" cy="30" rx="10" ry="8"/>
-              <circle cx="14" cy="18" r="5"/>
-              <circle cx="34" cy="18" r="5"/>
-              <circle cx="8" cy="26" r="4"/>
-              <circle cx="40" cy="26" r="4"/>
-            </svg>
-            <span>No photo</span>
-          </div>
-          <div class="meta">
-            <h3>{{ dog.name }}</h3>
-            <p class="details">{{ dog.breed || 'Mixed breed' }} · {{ dog.age || 'Age unknown' }} · {{ dog.sex || 'Sex unknown' }}</p>
-            <p class="org">
-              @if (dog.organizationUrl) {
-                <span>From <span class="org-name">{{ dog.organizationName }}</span></span>
-              } @else {
-                <span>From {{ dog.organizationName }}</span>
-              }
-            </p>
-          </div>
-        </a>
+        <app-dog-card [dog]="dog" />
       }
     </div>
 

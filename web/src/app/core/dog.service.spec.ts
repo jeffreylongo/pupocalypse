@@ -52,4 +52,24 @@ describe('DogService', () => {
     expect(req.request.params.get('distance')).toBe('25');
     req.flush({ items: [], total: 0, page: 1, limit: 20 });
   });
+
+  it('getById returns a cached dog without calling the API', () => {
+    const dog = {
+      id: 'rg:1001',
+      provider: 'Mock',
+      name: 'Luna',
+      photos: [] as string[],
+      organizationName: 'Test Rescue',
+    };
+    service.search({ postalCode: '33701' }).subscribe();
+    const searchReq = http.expectOne(
+      (r) => r.url === `${baseUrl}/dogs` && r.params.get('postalCode') === '33701',
+    );
+    searchReq.flush({ items: [dog], total: 1, page: 1, limit: 20 });
+
+    let resultName: string | undefined;
+    service.getById('rg:1001').subscribe((value) => (resultName = value.name));
+    http.expectNone(`${baseUrl}/dogs/rg%3A1001`);
+    expect(resultName).toBe('Luna');
+  });
 });

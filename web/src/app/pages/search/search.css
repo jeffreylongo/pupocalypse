@@ -94,40 +94,11 @@
   margin-left: 6px;
 }
 
-.results { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
-.dog-card { display: block; text-decoration: none; color: inherit; padding: 0; overflow: hidden; transition: transform 0.2s, box-shadow 0.2s; }
-.dog-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 32px rgba(0,0,0,0.5), 0 0 0 1px rgba(176,38,255,.2);
+.results {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 18px;
 }
-.dog-card img, .photo-fallback { width: 100%; height: 180px; object-fit: cover; background: #1a1a1a; }
-.photo-fallback {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  color: #666;
-  background: linear-gradient(135deg, #1a1a1a, #121212);
-}
-.photo-fallback .paw-icon {
-  width: 48px;
-  height: 48px;
-  opacity: 0.4;
-  color: var(--neon-purple);
-}
-.photo-fallback span {
-  font-size: 0.85rem;
-  color: #888;
-}
-.meta { padding: 14px 16px 16px; }
-.meta h3 { margin: 0 0 4px; color: var(--neon-green); }
-.details { margin: 0 0 8px; color: #e8e8e8; }
-.org { margin: 0; color: #d6c8ff; }
-.org-name { color: #fff; text-decoration: underline; }
-
-.photo-fallback.hidden { display: none; }
-.photo-fallback.show { display: flex; }
 
 .pagination {
   display: flex;

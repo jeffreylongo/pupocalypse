@@ -96,7 +96,7 @@ describe('DogDetailComponent', () => {
     fixture.detectChanges();
 
     expect(fixture.componentInstance.loading()).toBe(false);
-    expect(fixture.componentInstance.error()).toBe('That dog could not be found.');
+    expect(fixture.componentInstance.error()).toContain('That dog could not be found');
   });
 
   it('shows error when id is missing', () => {
@@ -199,6 +199,41 @@ describe('DogDetailComponent', () => {
       expect(el.textContent).toContain('A friendly dog looking for a home.');
     });
 
+    it('decodes HTML entities in the bio', () => {
+      getByIdSpy.mockReturnValue(
+        of({
+          ...mockDog,
+          description: 'Luna can&#39;t wait&nbsp;for a home &amp; yard.',
+        }),
+      );
+      const fixture = createComponent('rg:1001');
+      fixture.detectChanges();
+
+      const el: HTMLElement = fixture.nativeElement;
+      expect(el.textContent).toContain("Luna can't wait for a home & yard.");
+      expect(el.textContent).not.toContain('&#39;');
+      expect(el.textContent).not.toContain('&nbsp;');
+    });
+
+    it('renders quick-fact badges', () => {
+      getByIdSpy.mockReturnValue(
+        of({
+          ...mockDog,
+          breedSecondary: 'Poodle',
+          color: 'Yellow',
+          distanceMiles: 3.2,
+        }),
+      );
+      const fixture = createComponent('rg:1001');
+      fixture.detectChanges();
+
+      const el: HTMLElement = fixture.nativeElement;
+      expect(el.querySelector('.facts')).toBeTruthy();
+      expect(el.textContent).toContain('Labrador Retriever / Poodle');
+      expect(el.textContent).toContain('Yellow');
+      expect(el.textContent).toContain('3.2 miles away');
+    });
+
     it('shows Adopt CTA when dog has sourceUrl', () => {
       getByIdSpy.mockReturnValue(of(mockDog));
       const fixture = createComponent('rg:1001');
@@ -208,7 +243,8 @@ describe('DogDetailComponent', () => {
       const ctaLink = el.querySelector('.cta-section a.primary');
       expect(ctaLink).toBeTruthy();
       expect(ctaLink?.getAttribute('href')).toBe('https://example.com/luna');
-      expect(ctaLink?.textContent).toContain('Adopt Luna');
+      expect(ctaLink?.getAttribute('rel')).toContain('noopener');
+      expect(ctaLink?.textContent).toContain('Adopt / View on Rescue');
     });
 
     it('shows Contact Rescue when organizationUrl is present', () => {

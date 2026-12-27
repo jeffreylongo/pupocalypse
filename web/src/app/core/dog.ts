@@ -4,6 +4,8 @@ export interface Dog {
   name: string;
   species?: string | null;
   breed?: string | null;
+  breedSecondary?: string | null;
+  isMixedBreed?: boolean | null;
   age?: string | null;
   sex?: string | null;
   size?: string | null;
@@ -13,8 +15,12 @@ export interface Dog {
   city?: string | null;
   state?: string | null;
   postalCode?: string | null;
+  distanceMiles?: number | null;
   organizationName: string;
   organizationUrl?: string | null;
+  organizationEmail?: string | null;
+  organizationPhone?: string | null;
+  adoptionUrl?: string | null;
   sourceUrl?: string | null;
   status?: string | null;
   updatedAt?: string | null;

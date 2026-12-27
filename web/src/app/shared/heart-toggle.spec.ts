@@ -49,6 +49,14 @@ describe('HeartToggleComponent', () => {
     expect(el.querySelector('.label')?.textContent).toBe('Save');
   });
 
+  it('hides the label in compact mode', () => {
+    component.compact = true;
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelector('.label')).toBeNull();
+    expect(el.querySelector('.heart-btn.compact')).toBeTruthy();
+  });
+
   it('shows "Saved" label when favorited', () => {
     isFavoriteSignal.set(true);
     fixture.detectChanges();
