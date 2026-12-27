@@ -5,9 +5,7 @@ import {
   catchError,
   finalize,
   of,
-  Subject,
   Subscription,
-  switchMap,
   tap,
   timer,
 } from 'rxjs';
@@ -73,7 +71,11 @@ export class SearchComponent implements OnInit {
 
   private searchSubscription: Subscription | null = null;
   private warmingUpTimerSub: Subscription | null = null;
-  private readonly retry$ = new Subject<void>();
+
+  constructor() {
+    // Best-effort warmup so Render's free tier is less likely to cold-start on first search.
+    this.dogs.warmup().subscribe();
+  }
 
   ngOnInit(): void {
     const params = this.route.snapshot.queryParams;

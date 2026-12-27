@@ -12,15 +12,30 @@
     <app-mock-data-banner />
   }
   <article class="detail">
-    @if (dog.photos[0]; as src) {
-      <img class="hero" [src]="src" [alt]="dog.name" />
-    }
+    <div class="gallery-col">
+      <app-photo-gallery [photos]="dog.photos" [alt]="dog.name" />
+    </div>
     <div class="info">
-      <h2>{{ dog.name }}</h2>
+      <div class="header-row">
+        <h2>{{ dog.name }}</h2>
+        <div class="actions">
+          <app-heart-toggle [dog]="dog" />
+          <app-share-button [title]="dog.name" />
+        </div>
+      </div>
+      
       <p class="sub">{{ dog.breed || 'Mixed breed' }} · {{ dog.age || 'Age unknown' }} · {{ dog.sex || 'Sex unknown' }} · {{ dog.size || 'Size unknown' }}</p>
+      
       @if (dog.city || dog.state) {
-        <p class="muted">{{ dog.city }}{{ dog.city && dog.state ? ', ' : '' }}{{ dog.state }} {{ dog.postalCode }}</p>
+        <p class="location">
+          <svg class="location-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/>
+            <circle cx="12" cy="10" r="3"/>
+          </svg>
+          {{ dog.city }}{{ dog.city && dog.state ? ', ' : '' }}{{ dog.state }} {{ dog.postalCode }}
+        </p>
       }
+      
       <p class="org">
         From
         @if (dog.organizationUrl) {
@@ -29,12 +44,36 @@
           <strong>{{ dog.organizationName }}</strong>
         }
       </p>
+      
       @if (dog.description) {
-        <p class="description">{{ dog.description }}</p>
+        <div class="description-section">
+          <h3>About {{ dog.name }}</h3>
+          <p class="description">{{ dog.description }}</p>
+        </div>
       }
-      @if (dog.sourceUrl) {
-        <p><a class="btn primary" [href]="dog.sourceUrl" target="_blank" rel="noopener noreferrer">View original listing</a></p>
+      
+      @if (dog.sourceUrl || dog.organizationUrl) {
+        <div class="cta-section">
+          <div class="cta-buttons">
+            @if (dog.sourceUrl) {
+              <a class="btn primary" [href]="dog.sourceUrl" target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3"/>
+                </svg>
+                Adopt {{ dog.name }}
+              </a>
+            }
+            @if (dog.organizationUrl) {
+              <a class="btn contact" [href]="dog.organizationUrl" target="_blank" rel="noopener noreferrer">
+                Contact Rescue
+              </a>
+            }
+          </div>
+          <p class="cta-hint">Opens the rescue’s site so you can apply or ask about {{ dog.name }}.</p>
+        </div>
       }
+      
+      <app-adoption-info [dogName]="dog.name" />
     </div>
   </article>
 }

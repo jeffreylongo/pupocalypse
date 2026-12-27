@@ -1,0 +1,36 @@
+.saved-link {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  position: relative;
+}
+
+.heart-icon {
+  width: 16px;
+  height: 16px;
+  color: var(--neon-purple);
+}
+
+.saved-link.active .heart-icon {
+  color: var(--black-900);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--neon-purple);
+  border-radius: 10px;
+  margin-left: 2px;
+}
+
+.saved-link.active .badge {
+  background: var(--black-900);
+  color: var(--neon-green);
+}

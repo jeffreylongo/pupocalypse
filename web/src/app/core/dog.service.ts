@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, catchError, of } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { Dog, DogSearchQuery, DogSearchResult } from './dog';
 
@@ -8,6 +8,13 @@ import { Dog, DogSearchQuery, DogSearchResult } from './dog';
 export class DogService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = environment.apiBaseUrl.replace(/\/$/, '');
+
+  /** Background ping to wake a cold Render free-tier instance. */
+  warmup(): Observable<{ status: string } | null> {
+    return this.http
+      .get<{ status: string }>(`${this.baseUrl}/health`)
+      .pipe(catchError(() => of(null)));
+  }
 
   search(query: DogSearchQuery): Observable<DogSearchResult> {
     let params = new HttpParams().set('postalCode', query.postalCode.trim());

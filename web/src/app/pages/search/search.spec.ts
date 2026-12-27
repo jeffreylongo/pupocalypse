@@ -38,8 +38,11 @@ describe('SearchComponent', () => {
     return { items: [], total: 0, page: 1, limit: 20, ...overrides };
   }
 
+  let warmupSpy: ReturnType<typeof vi.fn>;
+
   beforeEach(async () => {
     searchSpy = vi.fn();
+    warmupSpy = vi.fn().mockReturnValue(of({ status: 'ok' }));
     routerSpy = { navigate: vi.fn() };
     queryParams = {};
 
@@ -47,7 +50,7 @@ describe('SearchComponent', () => {
       imports: [SearchComponent],
       providers: [
         provideRouter([]),
-        { provide: DogService, useValue: { search: searchSpy } },
+        { provide: DogService, useValue: { search: searchSpy, warmup: warmupSpy } },
         { provide: Router, useValue: routerSpy },
         {
           provide: ActivatedRoute,
@@ -55,6 +58,11 @@ describe('SearchComponent', () => {
         },
       ],
     }).compileComponents();
+  });
+
+  it('warms up the API on load', () => {
+    createComponent();
+    expect(warmupSpy).toHaveBeenCalled();
   });
 
   describe('ZIP validation', () => {
