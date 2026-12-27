@@ -25,3 +25,31 @@
 
 .attribution { margin-top: 24px; font-size: 0.9rem; color: #aaa; text-align: center; }
 .attribution a { color: var(--neon-purple); }
+
+.cold-start {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 20px;
+  padding: 16px 18px;
+  background: linear-gradient(135deg, rgba(176, 38, 255, 0.1), rgba(57, 255, 20, 0.06));
+  border: 1px solid rgba(176, 38, 255, 0.3);
+  border-radius: 12px;
+  color: #e8e8e8;
+}
+.cold-start-icon {
+  font-size: 1.4rem;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.cold-start strong {
+  display: block;
+  color: var(--neon-green);
+  margin-bottom: 4px;
+}
+.cold-start p {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  color: #d6c8ff;
+}

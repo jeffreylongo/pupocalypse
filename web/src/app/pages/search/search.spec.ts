@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { Subject, of } from 'rxjs';
 import { Dog, DogSearchResult } from '../../core/dog';
 import { DogService } from '../../core/dog.service';
 import { SearchComponent } from './search';
@@ -23,16 +23,24 @@ const liveDog: Dog = {
 
 describe('SearchComponent', () => {
   let searchSpy: ReturnType<typeof vi.fn>;
+  let warmupSpy: ReturnType<typeof vi.fn>;
 
   beforeEach(async () => {
     searchSpy = vi.fn();
+    warmupSpy = vi.fn().mockReturnValue(of({ status: 'ok' }));
     await TestBed.configureTestingModule({
       imports: [SearchComponent],
       providers: [
         provideRouter([]),
-        { provide: DogService, useValue: { search: searchSpy } },
+        { provide: DogService, useValue: { search: searchSpy, warmup: warmupSpy } },
       ],
     }).compileComponents();
+  });
+
+  it('warms up the API on load', () => {
+    const fixture = TestBed.createComponent(SearchComponent);
+    fixture.detectChanges();
+    expect(warmupSpy).toHaveBeenCalled();
   });
 
   it('requires a zip before calling the API', () => {
@@ -56,6 +64,62 @@ describe('SearchComponent', () => {
     expect(searchSpy).toHaveBeenCalled();
     const arg = searchSpy.mock.calls[0][0];
     expect(arg.postalCode).toBe('33701');
+  });
+
+  describe('cold start UX', () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('shows waking-up message when search takes longer than 2.5s', () => {
+      const pending = new Subject<DogSearchResult>();
+      searchSpy.mockReturnValue(pending.asObservable());
+
+      const fixture = TestBed.createComponent(SearchComponent);
+      fixture.detectChanges();
+      const component = fixture.componentInstance;
+      component.postalCode = '33701';
+      component.submit();
+      fixture.detectChanges();
+
+      expect(component.loading()).toBe(true);
+      expect(component.wakingUp()).toBe(false);
+      expect(fixture.nativeElement.textContent).toContain('Searching…');
+
+      vi.advanceTimersByTime(2500);
+      fixture.detectChanges();
+
+      expect(component.wakingUp()).toBe(true);
+      expect(fixture.nativeElement.textContent).toContain('Waking up shelter search');
+
+      pending.next({ items: [], total: 0, page: 1, limit: 20 });
+      pending.complete();
+      fixture.detectChanges();
+
+      expect(component.loading()).toBe(false);
+      expect(component.wakingUp()).toBe(false);
+    });
+
+    it('does not show waking-up message for a fast search', () => {
+      searchSpy.mockReturnValue(of({ items: [], total: 0, page: 1, limit: 20 }));
+
+      const fixture = TestBed.createComponent(SearchComponent);
+      fixture.detectChanges();
+      const component = fixture.componentInstance;
+      component.postalCode = '33701';
+      component.submit();
+      fixture.detectChanges();
+
+      vi.advanceTimersByTime(2500);
+      fixture.detectChanges();
+
+      expect(component.wakingUp()).toBe(false);
+      expect(fixture.nativeElement.querySelector('.cold-start')).toBeFalsy();
+    });
   });
 
   describe('mock data detection', () => {

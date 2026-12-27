@@ -3,10 +3,21 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Dog } from '../../core/dog';
 import { DogService } from '../../core/dog.service';
 import { MockDataBannerComponent } from '../../shared/mock-data-banner';
+import { HeartToggleComponent } from '../../shared/heart-toggle';
+import { PhotoGalleryComponent } from '../../shared/photo-gallery';
+import { ShareButtonComponent } from '../../shared/share-button';
+import { AdoptionInfoComponent } from '../../shared/adoption-info';
 
 @Component({
   selector: 'app-dog-detail',
-  imports: [RouterLink, MockDataBannerComponent],
+  imports: [
+    RouterLink,
+    MockDataBannerComponent,
+    HeartToggleComponent,
+    PhotoGalleryComponent,
+    ShareButtonComponent,
+    AdoptionInfoComponent,
+  ],
   templateUrl: './dog-detail.html',
   styleUrl: './dog-detail.css',
 })

@@ -71,7 +71,17 @@
     <p class="banner error" role="alert">{{ error() }}</p>
   }
   @if (loading()) {
-    <p class="muted">Searching…</p>
+    @if (wakingUp()) {
+      <aside class="cold-start" role="status" aria-live="polite">
+        <span class="cold-start-icon" aria-hidden="true">⏳</span>
+        <div>
+          <strong>Waking up shelter search…</strong>
+          <p>Our free-tier API is starting up. This can take up to a minute the first time — hang tight!</p>
+        </div>
+      </aside>
+    } @else {
+      <p class="muted">Searching…</p>
+    }
   }
 
   @if (result() && !loading()) {

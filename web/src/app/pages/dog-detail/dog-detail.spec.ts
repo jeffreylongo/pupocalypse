@@ -1,9 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
 import { provideRouter } from '@angular/router';
+import { PLATFORM_ID } from '@angular/core';
 import { of, throwError } from 'rxjs';
 import { Dog } from '../../core/dog';
 import { DogService } from '../../core/dog.service';
+import { FavoritesService } from '../../core/favorites.service';
 import { DogDetailComponent } from './dog-detail';
 
 const mockDog: Dog = {
@@ -14,10 +16,12 @@ const mockDog: Dog = {
   age: 'Young',
   sex: 'Female',
   size: 'Large',
-  photos: ['/assets/PupLogoDraft.png'],
+  photos: ['/assets/PupLogoDraft.png', '/assets/photo2.jpg'],
   organizationName: 'Test Rescue',
   city: 'St. Petersburg',
   state: 'FL',
+  sourceUrl: 'https://example.com/luna',
+  description: 'A friendly dog looking for a home.',
 };
 
 const liveDog: Dog = {
@@ -30,6 +34,13 @@ const liveDog: Dog = {
   size: 'Medium',
   photos: [],
   organizationName: 'Real Shelter',
+};
+
+const mockFavoritesService = {
+  isFavorite: () => false,
+  toggle: vi.fn().mockReturnValue(true),
+  add: vi.fn(),
+  remove: vi.fn(),
 };
 
 describe('DogDetailComponent', () => {
@@ -55,6 +66,8 @@ describe('DogDetailComponent', () => {
           useValue: { snapshot: { paramMap: { get: () => 'rg:1001' } } },
         },
         { provide: DogService, useValue: { getById: getByIdSpy } },
+        { provide: FavoritesService, useValue: mockFavoritesService },
+        { provide: PLATFORM_ID, useValue: 'browser' },
       ],
     }).compileComponents();
   });
@@ -136,6 +149,82 @@ describe('DogDetailComponent', () => {
 
       const banner = fixture.nativeElement.querySelector('app-mock-data-banner');
       expect(banner).toBeFalsy();
+    });
+  });
+
+  describe('new components', () => {
+    it('renders the photo gallery component', () => {
+      getByIdSpy.mockReturnValue(of(mockDog));
+      const fixture = createComponent('rg:1001');
+      fixture.detectChanges();
+
+      const gallery = fixture.nativeElement.querySelector('app-photo-gallery');
+      expect(gallery).toBeTruthy();
+    });
+
+    it('renders the heart toggle component', () => {
+      getByIdSpy.mockReturnValue(of(mockDog));
+      const fixture = createComponent('rg:1001');
+      fixture.detectChanges();
+
+      const heartToggle = fixture.nativeElement.querySelector('app-heart-toggle');
+      expect(heartToggle).toBeTruthy();
+    });
+
+    it('renders the share button component', () => {
+      getByIdSpy.mockReturnValue(of(mockDog));
+      const fixture = createComponent('rg:1001');
+      fixture.detectChanges();
+
+      const shareButton = fixture.nativeElement.querySelector('app-share-button');
+      expect(shareButton).toBeTruthy();
+    });
+
+    it('renders the adoption info component', () => {
+      getByIdSpy.mockReturnValue(of(mockDog));
+      const fixture = createComponent('rg:1001');
+      fixture.detectChanges();
+
+      const adoptionInfo = fixture.nativeElement.querySelector('app-adoption-info');
+      expect(adoptionInfo).toBeTruthy();
+    });
+
+    it('shows description section when dog has description', () => {
+      getByIdSpy.mockReturnValue(of(mockDog));
+      const fixture = createComponent('rg:1001');
+      fixture.detectChanges();
+
+      const el: HTMLElement = fixture.nativeElement;
+      expect(el.textContent).toContain('About Luna');
+      expect(el.textContent).toContain('A friendly dog looking for a home.');
+    });
+
+    it('shows Adopt CTA when dog has sourceUrl', () => {
+      getByIdSpy.mockReturnValue(of(mockDog));
+      const fixture = createComponent('rg:1001');
+      fixture.detectChanges();
+
+      const el: HTMLElement = fixture.nativeElement;
+      const ctaLink = el.querySelector('.cta-section a.primary');
+      expect(ctaLink).toBeTruthy();
+      expect(ctaLink?.getAttribute('href')).toBe('https://example.com/luna');
+      expect(ctaLink?.textContent).toContain('Adopt Luna');
+    });
+
+    it('shows Contact Rescue when organizationUrl is present', () => {
+      const dogWithOrg: Dog = {
+        ...mockDog,
+        organizationUrl: 'https://example.com/rescue',
+      };
+      getByIdSpy.mockReturnValue(of(dogWithOrg));
+      const fixture = createComponent('rg:1001');
+      fixture.detectChanges();
+
+      const el: HTMLElement = fixture.nativeElement;
+      const contact = el.querySelector('.cta-section a.contact');
+      expect(contact).toBeTruthy();
+      expect(contact?.getAttribute('href')).toBe('https://example.com/rescue');
+      expect(contact?.textContent).toContain('Contact Rescue');
     });
   });
 });
